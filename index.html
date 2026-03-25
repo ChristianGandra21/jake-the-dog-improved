@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Jake [Hora de Aventura]</title>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <style>
+        body { 
+            margin: 0; 
+            display: flex; 
+            flex-direction: column;
+            justify-content: center; 
+            align-items: center; 
+            height: 100vh; 
+            background-color: #1BE8ED;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        #jake-container {
+            width: 500px;
+            height: 500px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            user-select: none;
+        }
+        .instrucao {
+            margin-top: 20px;
+            color: #1e1e1e;
+            background: rgba(255,255,255,0.5);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="jake-container"></div>
+    <div class="instrucao">Clique no Jake para ele piscar!</div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const frame1 = `<svg width="100%" height="100%" viewBox="0 0 383 383" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="383" height="383" fill="#1BE8ED"/><circle cx="192" cy="192" r="123.5" fill="#E5C219" stroke="black" stroke-width="3"/><path d="M243.761 161C249.79 183.626 255.581 198.491 238.397 204.079C221.214 209.667 216.229 194.613 210.69 177.255C228.991 187.318 236.201 183.332 243.761 161Z" fill="#B10E05" stroke="#1E1E1E" stroke-width="2"/><path d="M240.896 203.291C236.642 204.846 234.072 205.435 228.27 204.611C224.193 204.257 219.07 200.386 216.313 193.252C223.245 188.103 235.224 184.789 240.896 203.291Z" fill="#F0B095" stroke="#1E1E1E" stroke-width="2"/><circle cx="259" cy="111" r="34" fill="#1E1E1E"/><circle cx="264" cy="106" r="29" fill="white"/><circle cx="145.5" cy="153.5" r="38.5" fill="#1E1E1E"/><circle cx="151" cy="148" r="33" fill="white"/><path d="M181.05 200.195C196.067 223.828 216.749 204.169 216.451 192.51C216.451 192.51 217.909 189.213 205.306 169.379C192.703 149.545 227.496 131.583 234.504 147.271C241.512 162.96 250.515 176.196 250.515 176.196C265.342 195.803 281.876 170.486 275.835 160.107C269.794 149.728 254.808 119.559 223.091 123.718C205.333 128.493 191.847 132.35 180.469 150.802C170.257 167.362 174.579 185.35 181.05 200.195Z" fill="#E5C219" stroke="#1E1E1E" stroke-width="3"/><ellipse cx="217.936" cy="150.098" rx="17.5" ry="9.5" transform="rotate(-32.4333 217.936 150.098)" fill="#1E1E1E"/><path d="M71.9228 214.506C77 258.5 111.5 244.5 103.923 209.506" stroke="#1E1E1E" stroke-width="3"/></svg>`;
+
+        const frame2 = `<svg width="100%" height="100%" viewBox="0 0 383 383" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="Frame 9"><rect width="383" height="383" fill="#1BE8ED"/><circle id="Ellipse 7" cx="179" cy="190" r="121.5" fill="#E5C219" stroke="black" stroke-width="3"/><path id="Line 8" d="M62.1136 184.513C56 231.5 94.5 229 92.1136 191.513" stroke="#1E1E1E" stroke-width="3"/><path id="Line 11" d="M118.5 167.5L115 155C137.5 142 160.5 145 183 157L178 173.5C152.129 160.531 137.5 158 118.5 167.5Z" fill="white" stroke="black"/><path id="Line 10" d="M115.5 154.5L127 149C125 153.5 126 159.5 128.5 163.5L118 167.5L115.5 154.5Z" fill="black"/><circle id="Ellipse 15" cx="148.5" cy="154.5" r="34" stroke="black" stroke-width="3"/><ellipse id="Ellipse 9" cx="262.284" cy="135.508" rx="37.1788" ry="38.8312" transform="rotate(-30.5263 262.284 135.508)" fill="#1E1E1E"/><circle id="Ellipse 8" cx="268.853" cy="132.649" r="31.8085" transform="rotate(-30.5263 268.853 132.649)" fill="white"/><path id="Line 3" d="M233.867 184.856C232.436 205.949 233.061 220.339 216.748 220.115C200.434 219.891 200.554 205.574 200.87 189.126C213.585 203.052 220.908 201.743 233.867 184.856Z" fill="#B10E05" stroke="#1E1E1E" stroke-width="2"/><path id="Line 2" d="M168.686 201.622C174.645 226.191 198.043 215.406 201.18 205.354C201.18 205.354 203.386 202.961 198.385 182.341C193.385 161.721 228.349 156.493 229.774 171.941C231.199 187.39 235.043 201.323 235.043 201.323C242.011 222.395 263.509 205.567 261.366 194.938C259.223 184.31 255.193 154.163 226.874 148.488C210.306 147.403 197.657 146.775 182.562 159.235C169.015 170.418 167.475 187.051 168.686 201.622Z" fill="#E5C219" stroke="#1E1E1E" stroke-width="3"/><ellipse id="Ellipse 10" cx="214.884" cy="169.54" rx="16" ry="9" transform="rotate(-13.6325 214.884 169.54)" fill="#1E1E1E"/><path id="Line 4" d="M219.113 220.169C215.024 220.26 212.656 220.016 207.936 217.623C204.555 216.134 201.302 211.335 201.022 204.435C208.445 202.051 219.648 202.705 219.113 220.169Z" fill="#F0B095" stroke="#1E1E1E" stroke-width="2"/></g></svg>`;
+
+        const frame3 = `<svg width="100%" height="100%" viewBox="0 0 383 383" fill="none" xmlns="http://www.w3.org/2000/svg"><g id="Frame 7"><rect width="383" height="383" fill="#1BE8ED"/><circle id="Ellipse 7" cx="185.258" cy="192" r="123.5" fill="#E5C219" stroke="black" stroke-width="3"/><ellipse id="Ellipse 9" cx="269.258" cy="170.5" rx="45" ry="46.5" fill="#1E1E1E"/><path id="Line 5" d="M107.824 204.752C162.758 265.5 208.758 149.5 147.824 134.752" stroke="#1E1E1E" stroke-width="3"/><circle id="Ellipse 8" cx="277.258" cy="172" r="38" fill="white"/><path id="Line 1" d="M74.5042 155.565C49.2578 200.5 103.258 224 103.258 162.5" stroke="#1E1E1E" stroke-width="3"/><path id="Line 3" d="M221.722 233.5C214.675 255.83 211.591 271.482 194.091 266.982C176.591 262.483 180.457 247.104 185.091 229.482C195.141 247.791 203.364 248.294 221.722 233.5Z" fill="#B10E05" stroke="#1E1E1E" stroke-width="2"/><path d="M150.758 224C150.758 252 178.758 246.5 184.759 236.5C184.759 236.5 187.758 234.5 187.758 211C187.758 187.5 226.757 191 224.258 208C221.759 225 222.259 241 222.259 241C224.258 265.5 251.791 253 252.259 241C252.727 229 256.258 195.5 227.258 181.999C209.708 176.506 196.258 172.529 176.758 182C159.258 190.5 153.258 208 150.758 224Z" fill="#E5C219" stroke="#1E1E1E" stroke-width="3"/><ellipse cx="208.758" cy="201.5" rx="17.5" ry="9.5" fill="#1E1E1E"/><path d="M196.622 267.658C192.198 266.688 189.712 265.808 185.257 262C182.006 259.514 179.758 253.5 181.258 246C189.87 245.372 201.758 249 196.622 267.658Z" fill="#F0B095" stroke="#1E1E1E" stroke-width="2"/><path d="M116.387 169.517C146.129 161.315 158.329 164.668 172.387 184.517" stroke="#1E1E1E" stroke-width="3"/></g></svg>`;
+
+            const container = d3.select("#jake-container");
+            container.html(frame1);
+
+            function animarPiscar() {
+                container.html(frame2);
+                
+                setTimeout(() => { container.html(frame3); }, 40);
+                setTimeout(() => { container.html(frame2); }, 400);
+                setTimeout(() => { container.html(frame1); }, 440);
+            }
+
+            container.on("mousedown", () => {
+                animarPiscar();
+                container.style("transform", "scale(0.95)");
+                setTimeout(() => container.style("transform", "scale(1)"), 100);
+            });
+
+        });
+    </script>
+</body>
+</html>

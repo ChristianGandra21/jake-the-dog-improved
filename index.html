@@ -58,9 +58,9 @@
   <body>
     <svg id="canvas"></svg>
     <div class="instrucoes">
-      <p>🖱️ <em>Arrastar:</em> Mova o Jake</p>
-      <p>🔍 <em>Scroll:</em> Zoom in/out</p>
-      <p>👆 <em>Clique:</em> Piscar animado</p>
+      <p><em>Arrastar:</em> Mova o Jake</p>
+      <p><em>Scroll:</em> Zoom in/out</p>
+      <p><em>Clique:</em> Piscar animado</p>
     </div>
     <div id="escala-info">Escala: <span id="scale-value">1.0x</span></div>
 
@@ -73,81 +73,26 @@
         const frame3 = `<svg width="100%" height="100%" viewBox="0 0 383 383" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="383" height="383" fill="#1BE8ED"/><circle cx="185.258" cy="192" r="123.5" fill="#E5C219" stroke="black" stroke-width="3"/><ellipse cx="269.258" cy="170.5" rx="45" ry="46.5" fill="#1E1E1E"/><path d="M107.824 204.752C162.758 265.5 208.758 149.5 147.824 134.752" stroke="#1E1E1E" stroke-width="3"/><circle cx="277.258" cy="172" r="38" fill="white"/><path d="M74.5042 155.565C49.2578 200.5 103.258 224 103.258 162.5" stroke="#1E1E1E" stroke-width="3"/><path d="M221.722 233.5C214.675 255.83 211.591 271.482 194.091 266.982C176.591 262.483 180.457 247.104 185.091 229.482C195.141 247.791 203.364 248.294 221.722 233.5Z" fill="#B10E05" stroke="#1E1E1E" stroke-width="2"/><path d="M150.758 224C150.758 252 178.758 246.5 184.759 236.5C184.759 236.5 187.758 234.5 187.758 211C187.758 187.5 226.757 191 224.258 208C221.759 225 222.259 241 222.259 241C224.258 265.5 251.791 253 252.259 241C252.727 229 256.258 195.5 227.258 181.999C209.708 176.506 196.258 172.529 176.758 182C159.258 190.5 153.258 208 150.758 224Z" fill="#E5C219" stroke="#1E1E1E" stroke-width="3"/><ellipse cx="208.758" cy="201.5" rx="17.5" ry="9.5" fill="#1E1E1E"/><path d="M196.622 267.658C192.198 266.688 189.712 265.808 185.257 262C182.006 259.514 179.758 253.5 181.258 246C189.87 245.372 201.758 249 196.622 267.658Z" fill="#F0B095" stroke="#1E1E1E" stroke-width="2"/><path d="M116.387 169.517C146.129 161.315 158.329 164.668 172.387 184.517" stroke="#1E1E1E" stroke-width="3"/></svg>`;
 
         const container = d3.select("#canvas");
-        const centerX = window.innerWidth / 2;
-        const centerY = window.innerHeight / 2;
-        let currentFrame = 1;
         let isAnimating = false;
+        let currentX = 0;
+        let currentY = 0;
+        let currentZoom = 1;
 
-        // Criar grupo Jake primeiro, depois partículas por cima
-        const jakeGroup = container.append("g").attr("id", "jake-layer");
-        const particlesGroup = container
-          .append("g")
-          .attr("id", "particles-layer");
-
-        // Dados de partículas
-        function generateParticles() {
-          const particles = [];
-          const particleCount = 40;
-          for (let i = 0; i < particleCount; i++) {
-            const angle = (i / particleCount) * Math.PI * 2;
-            const radius = 150 + Math.random() * 100;
-            particles.push({
-              id: i,
-              x: centerX + Math.cos(angle) * radius,
-              y: centerY + Math.sin(angle) * radius,
-              targetX: centerX + Math.cos(angle) * radius,
-              targetY: centerY + Math.sin(angle) * radius,
-              size: 4 + Math.random() * 6,
-              color: ["#FFFFFF", "#FFD700", "#FFA500", "#FF6347", "#32CD32"][
-                Math.floor(Math.random() * 5)
-              ],
-              opacity: 0.5 + Math.random() * 0.5,
-            });
-          }
-          return particles;
-        }
-
-        let particles = generateParticles();
-
-        // Renderizar partículas com transition
-        function updateParticles() {
-          const update = particlesGroup
-            .selectAll("circle")
-            .data(particles, (d) => d.id);
-
-          update
-            .enter()
-            .append("circle")
-            .attr("cx", (d) => d.x)
-            .attr("cy", (d) => d.y)
-            .attr("r", (d) => d.size)
-            .attr("fill", (d) => d.color)
-            .attr("opacity", (d) => d.opacity)
-            .merge(update)
-            .transition()
-            .duration(3000)
-            .ease(d3.easeLinear)
-            .attr("cx", (d) => d.targetX)
-            .attr("cy", (d) => d.targetY)
-            .on("end", () => {
-              // Recalcular posições alvo
-              particles.forEach((p) => {
-                const angle = Math.random() * Math.PI * 2;
-                const radius = 150 + Math.random() * 100;
-                p.targetX = centerX + Math.cos(angle) * radius;
-                p.targetY = centerY + Math.sin(angle) * radius;
-              });
-              updateParticles(); // Animar novamente
-            });
-
-          update.exit().remove();
-        }
-
-        // Iniciar animação de partículas
-        updateParticles();
+        // Dataset principal do personagem (requisito de data binding)
+        const jakeData = [{ id: "jake", frame: 1 }];
+        const jakeGroup = container
+          .selectAll("#jake-layer")
+          .data(jakeData)
+          .join("g")
+          .attr("id", "jake-layer");
 
         // Renderizar frame
+        function applyPosition() {
+          jakeGroup.style("transform", `translate(${currentX}px, ${currentY}px)`);
+        }
+
         function renderFrame(frameNum) {
+          jakeData[0].frame = frameNum;
           jakeGroup.html([frame1, frame2, frame3][frameNum - 1]);
         }
 
@@ -176,73 +121,52 @@
         container.on("click", () => {
           animarPiscarComTransition();
 
-          container
+          // Feedback visual leve no clique usando transition()
+          jakeGroup
+            .interrupt()
             .transition()
-            .duration(100)
-            .style("filter", "drop-shadow(0 0 10px rgba(0,0,0,0.2))")
+            .duration(120)
+            .style("transform", `translate(${currentX}px, ${currentY}px) scale(1.03)`)
             .transition()
-            .duration(100)
-            .style("filter", "drop-shadow(0 0 0px rgba(0,0,0,0))");
+            .duration(180)
+            .style("transform", `translate(${currentX}px, ${currentY}px) scale(1)`);
         });
 
         // Configurar zoom
         const zoom = d3.zoom().on("zoom", (event) => {
-          particlesGroup.attr("transform", event.transform);
           jakeGroup.attr("transform", event.transform);
+          currentZoom = event.transform.k;
           d3.select("#scale-value").text(event.transform.k.toFixed(2) + "x");
         });
 
         // Aplicar zoom ao SVG
         d3.select("body").call(zoom);
 
-        // Configurar drag
-        let isDragging = false;
-        let dragStartX = 0;
-        let dragStartY = 0;
-        let currentX = 0;
-        let currentY = 0;
-
-        container.style("cursor", "grab").on("mousedown", () => {
-          if (isAnimating) return;
-          isDragging = true;
-          dragStartX = d3.event.clientX;
-          dragStartY = d3.event.clientY;
-          container.style("cursor", "grabbing");
-        });
-
-        d3.select(document).on("mousemove", () => {
-          if (isDragging && !isAnimating) {
-            const dx = d3.event.clientX - dragStartX;
-            const dy = d3.event.clientY - dragStartY;
-            currentX += dx;
-            currentY += dy;
-            dragStartX = d3.event.clientX;
-            dragStartY = d3.event.clientY;
-
-            const transform = `translate(${currentX}px, ${currentY}px)`;
-            particlesGroup.style("transform", transform);
-            jakeGroup.style("transform", transform);
-          }
-        });
-
-        d3.select(document).on("mouseup", () => {
-          isDragging = false;
-          container.style("cursor", "grab");
-        });
+        // Interação com d3.drag() (requisito de interação)
+        container
+          .style("cursor", "grab")
+          .call(
+            d3
+              .drag()
+              .on("start", () => {
+                container.style("cursor", "grabbing");
+              })
+              .on("drag", (event) => {
+                if (isAnimating) return;
+                currentX += event.dx / currentZoom;
+                currentY += event.dy / currentZoom;
+                applyPosition();
+              })
+              .on("end", () => {
+                container.style("cursor", "grab");
+              }),
+          );
 
         // Redimensionar canvas ao mudar tamanho da janela
         window.addEventListener("resize", () => {
           d3.select("#canvas")
             .attr("width", window.innerWidth)
             .attr("height", window.innerHeight);
-
-          // Atualizar centro das partículas
-          const newCenterX = window.innerWidth / 2;
-          const newCenterY = window.innerHeight / 2;
-          particles.forEach((p) => {
-            p.x = newCenterX;
-            p.y = newCenterY;
-          });
         });
       });
     </script>

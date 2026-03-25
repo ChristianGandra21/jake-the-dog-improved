@@ -1,112 +1,98 @@
 # Jake the Dog 🐕
 
-Projeto em **D3.js** que recria o Jake na cena de abertura de **Hora de Aventura** (_Adventure Time_).
+Projeto em **D3.js** que recria o Jake na abertura de **Hora de Aventura** (_Adventure Time_) com foco em interação e animação.
+
+## Integrantes
+
+*Caroline Moraes Paz*
+*Christian Vinicius Gandra dos Santos*
 
 ## Sobre
 
-Uma animação interativa feita com D3.js que apresenta o icônico Jake the Dog, inspirada na abertura da série Hora de Aventura.
+Visualização interativa desenvolvida para a **Atividade Ponderada 2**, usando SVG + D3.js para animar o personagem e permitir interação direta do usuário.
 
 ## Atividade Ponderada 2 - Visualizações Interativas com D3.js
 
 ### Objetivo
 
-Criar uma visualização de dados interativa utilizando D3.js que explore os conceitos trabalhados em aula.
+Criar uma visualização de dados interativa com D3.js explorando os conceitos trabalhados em aula.
 
 ### Tema: B - Desenhos Interativos
 
 Este projeto implementa um desenho interativo do Jake the Dog com foco em:
-- **Beleza**: Design artístico com cores vibrantes
-- **Criatividade**: Animações fluidas e partículas dinâmicas
-- **Diversão**: Múltiplas formas de interação
 
-### Requisitos Implementados
+- **Beleza**: visual inspirado em Hora de Aventura
+- **Criatividade**: animações de frame e feedback visual no clique
+- **Diversão**: interações com arrasto, clique e zoom
 
-#### 1. **Animações com `.transition()`**
-- Transições suaves das partículas ao redor do Jake
-- Animação de piscar com duração controlada (40ms, 400ms, 440ms)
-- Efeito de sombra animada ao clicar
-- Duração das transições: 3000ms para movimento fluido
+## Requisitos Implementados
 
-#### 2. **Interação com o Usuário**
-- **Drag (`drag()`)**: Arraste o Jake pela tela
-- **Clique**: Trigger da animação de piscar
-- Feedback visual com mudança de cursor (grab ↔ grabbing)
+### 1. Conectada a um conjunto de dados
 
-#### 3. **Zoom e Pan com `d3.zoom()`**
-- Scroll do mouse para zoom in/out
-- Pan automático mantendo proporções
-- Contador de escala em tempo real (canto inferior direito)
+O personagem é renderizado com data binding do D3:
 
-#### 4. **Dataset de Partículas**
-- 40 partículas geradas dinamicamente
-- Movimento contínuo em órbita ao redor do Jake
-- Cores: Branco (#FFFFFF), Ouro (#FFD700), Laranja (#FFA500), Vermelho (#FF6347), Verde (#32CD32)
-- Partículas posicionadas acima do Jake com z-index correto
-- Transições suaves com `d3.easeLinear`
+- `const jakeData = [{ id: "jake", frame: 1 }]`
+- uso de `.data(jakeData).join("g")` para o layer do Jake
 
-### 🎮 Como Usar
+### 2. Pelo menos uma animação com `.transition()`
+
+- Clique no canvas dispara animação de pulse no Jake com `.transition()`
+- Animação de piscar entre frames continua ativa
+
+### 3. Interação com o usuário (`quadtree()`, `drag()` ou `brush()`)
+
+- Implementado com **`d3.drag()`**
+- Arrasto do Jake com cursor `grab`/`grabbing`
+
+### 4. Zoom ou pan com `d3.zoom()`
+
+- Implementado com **`d3.zoom()`**
+- Zoom in/out pelo scroll
+- Escala exibida em tempo real no canto inferior direito
+
+## Como Usar
 
 1. Abra o arquivo `index.html` no navegador
-2. **Arrastar**: Clique e arraste para mover o Jake
-3. **Zoom**: Use a roda do mouse para aumentar/diminuir
-4. **Piscar**: Clique no Jake para vê-lo piscar
+2. **Arrastar:** clique e arraste para mover o Jake
+3. **Zoom:** use o scroll para aproximar/afastar
+4. **Clique:** anima o piscar e o pulse
 
-### Estrutura Técnica
+## Estrutura Técnica
 
-```
+```text
 SVG Principal
-├── Jake Layer (grupo com o Jake)
-└── Particles Layer (grupo com as 40 partículas)
+└── Jake Layer (grupo renderizado via dataset do D3)
 ```
 
-#### Componentes:
+### Componentes
 
 **Jake the Dog**
-- 3 frames de animação
-- Rosto amarelo com olhos brancos
-- Expressões diferentes em cada frame
 
-**Partículas**
-- Órbita circular ao redor do Jake
-- Raio dinâmico: 150-250px
-- Tamanho: 4-10px
-- Opacidade: 50-100%
-- Movimento contínuo com recalculação de posições-alvo
+- 3 frames SVG para o piscar
+- Troca de frame controlada por JavaScript
+- Layer único com transformações de zoom e drag
 
-### 🛠️ Tecnologias Utilizadas
+## Tecnologias Utilizadas
 
-- **D3.js v7** - Manipulação de dados e SVG
-- **HTML5** - Estrutura
-- **CSS3** - Estilos
-- **JavaScript** - Lógica de interação
+- **D3.js v7** - Dados, interações e transições
+- **HTML5** - Estrutura da página
+- **CSS3** - Estilo da interface
+- **JavaScript** - Lógica da animação e eventos
 
-### Funcionalidades de Interação
+## Funcionalidades de Interação
 
 | Ação | Efeito |
 |------|--------|
 | Scroll do mouse | Zoom in/out |
-| Arrastar | Mover Jake e partículas |
-| Clique | Animar piscar + efeito de sombra |
+| Arrastar | Mover Jake |
+| Clique | Piscar + pulse com `.transition()` |
 | Redimensionar janela | Canvas se adapta automaticamente |
 
-### Z-Index (Stacking Order)
+## Paleta de Cores
 
-1. Jake Layer (atrás)
-2. Particles Layer (frente)
-3. Instruções + Contador (overlay)
-
-### Paleta de Cores
-
-- Fundo: Azul ciano (#1BE8ED)
-- Jake: Amarelo (#E5C219)
-- Partículas: Multicoloridas (branco, ouro, laranja, vermelho, verde)
-
-## Como usar
-
-Abra o arquivo `index.html` no navegador e interaja com a visualização:
-- Arrastar para mover
-- Scroll para zoom
-- Clique para piscar
+- Fundo: azul ciano (`#1BE8ED`)
+- Jake: amarelo (`#E5C219`)
+- Interface: cartões claros para instruções e escala
 
 ## Galeria
 
